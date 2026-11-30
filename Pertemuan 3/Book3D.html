@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="id" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>الكتاب الحي - Buku Live Interaktif Audit Siklus Penjualan PT NDU</title>
+  <style>
+    :root {
+      --bg-desk: #0f172a;
+      --paper-page: #f8fafc;
+      --paper-cover: #1e293b;
+      --text-main: #1e293b;
+      --text-muted: #64748b;
+      --accent-blue: #0284c7;
+      --accent-green: #16a34a;
+      --accent-red: #dc2626;
+      --accent-amber: #d97706;
+      --border-color: #cbd5e1;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body { background-color: var(--bg-desk); color: var(--text-main); min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 20px; }
+
+    /* Top Navigation Bar */
+    header { width: 100%; max-width: 1100px; display: flex; justify-content: space-between; align-items: center; padding: 12px 20px; background: #1e293b; color: white; border-radius: 12px; margin-bottom: 20px; border: 1px solid #334155; }
+    header h1 { font-size: 1.2rem; color: #38bdf8; display: flex; align-items: center; gap: 10px; }
+    .header-btns { display: flex; gap: 10px; }
+    button.btn-tool { background: #334155; color: white; border: none; padding: 8px 14px; border-radius: 6px; cursor: pointer; font-size: 0.85rem; transition: all 0.2s; }
+    button.btn-tool:hover { background: #475569; }
+
+    /* 3D Book Layout Container */
+    .book-stage { perspective: 1500px; width: 100%; max-width: 1100px; display: flex; justify-content: center; }
+    .book-spread { width: 100%; min-height: 600px; background: var(--paper-page); border-radius: 16px; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5); display: grid; grid-template-columns: 1fr 1fr; border: 4px solid var(--paper-cover); overflow: hidden; position: relative; }
+    @media (max-width: 850px) { .book-spread { grid-template-columns: 1fr; } }
+
+    /* Pages Styling */
+    .page { padding: 30px; display: flex; flex-direction: column; gap: 16px; overflow-y: auto; max-height: 620px; }
+    .page-left { border-right: 2px dashed #e2e8f0; background: #f1f5f9; }
+    .page-right { background: #ffffff; }
+
+    .chapter-badge { display: inline-block; padding: 4px 12px; background: #e0f2fe; color: #0369a1; font-weight: bold; border-radius: 20px; font-size: 0.8rem; width: fit-content; }
+    h2.chapter-title { font-size: 1.3rem; color: #0f172a; border-bottom: 2px solid #f1f5f9; padding-bottom: 8px; }
+
+    p.paragraph { font-size: 0.9rem; line-height: 1.5; color: #334155; text-align: justify; }
+    
+    /* Callout & Sticky Notes */
+    .sticky-note { background: #fef3c7; border-left: 4px solid var(--accent-amber); padding: 12px; border-radius: 6px; font-size: 0.85rem; color: #78350f; margin: 8px 0; }
+    
+    /* Pull-Tab Flap (Predict then Reveal) */
+    .pull-tab { background: #e2e8f0; border: 1px dashed #94a3b8; border-radius: 8px; padding: 12px; margin-top: 10px; cursor: pointer; transition: background 0.2s; }
+    .pull-tab:hover { background: #cbd5e1; }
+    .pull-tab-header { font-weight: bold; font-size: 0.85rem; color: #0284c7; display: flex; justify-content: space-between; }
+    .pull-tab-content { display: none; margin-top: 8px; font-size: 0.85rem; color: #1e293b; border-top: 1px solid #cbd5e1; padding-top: 8px; }
+
+    /* Interactive Pop-Up Lab Area */
+    .popup-lab { background: white; border: 2px stroke #cbd5e1; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 12px; box-shadow: inset 0 2px 4px rgba(0,0,0,0.05); }
+    .lab-title { font-size: 0.95rem; font-weight: bold; color: var(--accent-blue); text-transform: uppercase; letter-spacing: 0.5px; }
+
+    /* Control Inputs */
+    .control-group { display: flex; flex-direction: column; gap: 6px; }
+    .control-group label { font-size: 0.8rem; font-weight: 600; color: #475569; }
+    input[type="range"] { width: 100%; accent-color: var(--accent-blue); }
+
+    /* Readout Box */
+    .lab-readout { background: #0f172a; color: #38bdf8; font-family: monospace; padding: 10px 14px; border-radius: 8px; font-size: 0.85rem; display: flex; justify-content: space-between; }
+
+    /* Chapter Navigation Controls */
+    .nav-footer { width: 100%; max-width: 1100px; display: flex; justify-content: space-between; align-items: center; margin-top: 20px; }
+    .btn-nav { background: var(--accent-blue); color: white; border: none; padding: 10px 20px; border-radius: 8px; font-weight: bold; cursor: pointer; transition: background 0.2s; }
+    .btn-nav:hover { background: #0369a1; }
+    .btn-nav:disabled { background: #94a3b8; cursor: not-allowed; }
+
+    /* Quiz Styling */
+    .quiz-option { display: block; background: #f1f5f9; padding: 10px; border-radius: 6px; margin-bottom: 6px; cursor: pointer; border: 1px solid #cbd5e1; font-size: 0.85rem; }
+    .quiz-option:hover { background: #e2e8f0; }
+    .quiz-option.correct { background: #dcfce7; border-color: var(--accent-green); }
+    .quiz-option.wrong { background: #fee2e2; border-color: var(--accent-red); }
+
+    /* Teacher Mode Zoom */
+    body.teacher-mode .book-spread { transform: scale(1.1); transition: transform 0.3s; }
+    body.teacher-mode .page-right { display: none; }
+    body.teacher-mode .book-spread { grid-template-columns: 1fr; }
+  </style>
+</head>
+<body>
+
+  <!-- Top Navigation Bar -->
+  <header>
+    <h1><span>📖</span> صانع الكتاب الحي — Live Book Audit PT NDU</h1>
+    <div class="header-btns">
+      <button class="btn-tool" onclick="toggleAudio()" id="btnAudio">🔊 Suara: ON</button>
+      <button class="btn-tool" onclick="toggleTeacherMode()">👨‍🏫 Mode Dosen</button>
+    </div>
+  </header>
+
+  <!-- 3D Interactive Book Spread -->
+  <div class="book-stage">
+    <div class="book-spread" id="bookSpread">
+
+      <!-- Left Page: Interactive Pop-Up Lab -->
+      <div class="page page-left" id="leftPage">
+        <!-- Content Injected Dynamically via JS -->
+      </div>
+
+      <!-- Right Page: Theory & Pedagogical Explanation -->
+      <div class="page page-right" id="rightPage">
+        <!-- Content Injected Dynamically via JS -->
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Bottom Navigation Controls -->
+  <div class="nav-footer">
+    <button class="btn-nav" id="btnPrev" onclick="prevChapter()" disabled>◄ Bab Sebelumnya</button>
+    <span id="chapterIndicator" style="color: white; font-weight: bold; font-size: 0.9rem;">Bab 1 dari 5</span>
+    <button class="btn-nav" id="btnNext" onclick="nextChapter()">Bab Selanjutnya ►</button>
+  </div>
+
+  <script>
+    // Chapter State Data
+    let currentChapter = 0;
+    let audioMuted = false;
+
+    // Web Audio API Synthesizer for tactile feedback
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    function playSound(freq, duration) {
+      if (audioMuted) return;
+      try {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.frequency.value = freq;
+        osc.type = 'sine';
+        gain.gain.setValueAtTime(0.05, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (e) {}
+    }
+
+    const chapters = [
+      // BAB 1
+      {
+        badge: "BAB 1: ALUR KERJA ERP & 8 FUNGSI BISNIS",
+        title: "Pondasi Siklus Penjualan dan Penagihan",
+        theoryHtml: `
+          <p class="paragraph">Siklus penjualan dan penagihan melibatkan transfer kepemilikan barang dari perusahaan grosir ke pelanggan hingga penerimaan kas. Menurut Arens (Bab 14), siklus ini mencakup <strong>5 kelas transaksi utama</strong> dan <strong>8 fungsi bisnis</strong>.</p>
+          <div class="sticky-note">
+            <strong>Catatan Penting:</strong> Risiko bawaan (Inherent Risk) tertinggi terletak pada pengakuan pendapatan (Revenue Recognition) di mana manajemen mengalami tekanan target kuartal IV.
+          </div>
+          <p class="paragraph">Untuk memastikan efektivitas sistem ERP, auditor harus memverifikasi bahwa pengiriman barang ditopang oleh dokumen <em>Bill of Lading (BL)</em> resmi sebelum faktur ditagihkan ke pelanggan.</p>
+          <div class="pull-tab" onclick="togglePullTab(this)">
+            <div class="pull-tab-header"><span>🔍 Tebak & Buka: Mengapa Vouching berbeda dengan Tracing?</span><span>▼</span></div>
+            <div class="pull-tab-content">
+              <strong>Vouching</strong> (Jurnal → Dokumen) menguji Asersi <em>Occurrence</em> untuk mendeteksi Penjualan Fiktif (Overstatement).<br>
+              <strong>Tracing</strong> (Dokumen → Jurnal) menguji Asersi <em>Completeness</em> untuk mendeteksi Penjualan Belum Dicatat (Understatement).
+            </div>
+          </div>
+        `,
+        labHtml: `
+          <div class="popup-lab">
+            <div class="lab-title">⚙️ Lab Pop-Up 1: Simulator Alur Dokumen ERP</div>
+            <p style="font-size:0.8rem; color:#64748b;">Gunakan slider untuk mensimulasikan alur pemrosesan pesanan pelanggan di sistem ERP PT NDU:</p>
+            <div class="control-group">
+              <label>Tahap Proses Dokumen:</label>
+              <input type="range" min="1" max="4" value="1" id="stepSlider" oninput="updateLab1(this.value)">
+            </div>
+            <div class="lab-readout">
+              <span>Status Dokumen:</span>
+              <span id="stepReadout" style="color:#38bdf8;">1. Customer Order Received</span>
+            </div>
+            <div style="background:#f8fafc; border:1px stroke #cbd5e1; border-radius:8px; padding:15px; text-align:center; font-size:0.85rem;" id="stepDesc">
+              Pelanggan mengirimkan Surat Pesanan (PO). Kredit belum diverifikasi.
+            </div>
+          </div>
+        `
+      },
+      // BAB 2
+      {
+        badge: "BAB 2: SHAM SALES VS CUTOFF MISSTATEMENT",
+        title: "Detektif Penjualan Fiktif & Pisah Batas",
+        theoryHtml: `
+          <p class="paragraph">Dua anomali terbesar pada PT NDU akhir tahun 2023 adalah transaksi <strong>INV-2023-8812</strong> (Rp 310 Juta) tanpa Surat Jalan dan <strong>INV-2023-8811</strong> (Rp 820 Juta) yang barangnya baru dikirim tanggal 3 Januari 2024.</p>
+          <div class="sticky-note" style="border-left-color: var(--accent-red); background:#fef2f2; color:#991b1b;">
+            <strong>Analisis Anomali:</strong> INV-8812 melanggar Asersi <em>Occurrence</em> (Penjualan Fiktif), sedangkan INV-8811 melanggar Asersi <em>Cutoff / Timing</em> (Premature Revenue Recognition).
+          </div>
+          <p class="paragraph">Kedua transaksi ini dirancang untuk mendongkrak pendapatan kuartal IV secara artifisial guna mengejar komisi bulanan manajer penjualan.</p>
+          <div class="pull-tab" onclick="togglePullTab(this)">
+            <div class="pull-tab-header"><span>🔍 Tebak & Buka: Bagaimana Mengoreksi Penjualan Fiktif?</span><span>▼</span></div>
+            <div class="pull-tab-content">
+              Diterbitkan <strong>AJE-1</strong>: Penjualan Grosir (Dr) / Piutang Usaha (Cr) sebesar Rp 310.000.000 untuk membalik seluruh pencatatan fiktif.
+            </div>
+          </div>
+        `,
+        labHtml: `
+          <div class="popup-lab">
+            <div class="lab-title">🚨 Lab Pop-Up 2: Ejection Laser Scanner Audit</div>
+            <p style="font-size:0.8rem; color:#64748b;">Pilih transaksi faktur Desember 2023 untuk memindai keabsahan bukti pengiriman:</p>
+            <div style="display:flex; gap:8px;">
+              <button class="btn-tool" onclick="scanInvoice('8810')">INV-8810 (Jaya Mapan)</button>
+              <button class="btn-tool" onclick="scanInvoice('8811')">INV-8811 (Megah Sentosa)</button>
+              <button class="btn-tool" onclick="scanInvoice('8812')">INV-8812 (Elektrindo)</button>
+            </div>
+            <div class="lab-readout">
+              <span>Hasil Pemindaian Laser:</span>
+              <span id="scanResult" style="color:#34d399;">PILIH FAKTUR</span>
+            </div>
+            <div id="scanDetail" style="font-size:0.8rem; color:#475569; background:#f1f5f9; padding:10px; border-radius:6px;">
+              Klik salah satu faktur di atas untuk memulai uji vouching dokumen.
+            </div>
+          </div>
+        `
+      },
+      // BAB 3
+      {
+        badge: "BAB 3: OTORISASI KREDIT & ACCURACY",
+        title: "Limit Kredit Valve & Caliper 3-Way Match",
+        theoryHtml: `
+          <p class="paragraph">Pengendalian internal PT NDU mengalami kebocoran pada otorisasi kredit pelanggan <strong>Toko Sumber Rejeki (CUST-004)</strong> yang dilampaui salesman hingga Rp 330 Juta (Limit Rp 200 Juta).</p>
+          <p class="paragraph">Selain itu, pada <strong>INV-2023-8815</strong> terjadi kesalahan penetapan harga (<em>pricing error</em>) di mana produk PRD-ELK-09 ditagihkan Rp 1.200.000/unit dari seharusnya Rp 1.500.000/unit (<em>underbilled</em> Rp 30 Juta).</p>
+          <div class="sticky-note">
+            <strong>Asersi Terkait:</strong> Limit kredit berdampak pada Asersi <em>Valuation / Realizable Value</em> (AJE-4: Cadangan Kerugian Piutang Rp 42,5 Juta), sedangkan kesalahan harga melanggar Asersi <em>Accuracy</em> (AJE-3: Tambah Piutang & Penjualan Rp 30 Juta).
+          </div>
+        `,
+        labHtml: `
+          <div class="popup-lab">
+            <div class="lab-title">📏 Lab Pop-Up 3: Caliper 3-Way Match Matcher</div>
+            <div class="control-group">
+              <label>Harga Satuan Billed (INV-8815):</label>
+              <input type="range" min="1000000" max="1800000" step="50000" value="1200000" id="priceSlider" oninput="updateLab3(this.value)">
+            </div>
+            <div class="lab-readout">
+              <span>Harga Master Price List:</span>
+              <span style="color:#34d399;">Rp 1.500.000 / unit</span>
+            </div>
+            <div class="lab-readout">
+              <span>Selisih Accuracy (100 Unit):</span>
+              <span id="priceDiffReadout" style="color:#f87171;">-Rp 30.000.000 (Underbilled)</span>
+            </div>
+          </div>
+        `
+      },
+      // BAB 4
+      {
+        badge: "BAB 4: KERTAS KERJA PEMERIKSAAN (KKP E-1)",
+        title: "Rekonsiliasi Saldo Audited & Impact AJE",
+        theoryHtml: `
+          <p class="paragraph">Seluruh temuan pengujian substantif dirangkum ke dalam <strong>Kertas Kerja Pemeriksaan Top Schedule E-1</strong>. Empat usulan Jurnal Penyesuaian Audit (AJE 1 s/d AJE 4) mengoreksi saldo Unaudited menjadi Audited.</p>
+          <p class="paragraph">Dampak AJE Netto pada Penjualan Grosir adalah penurunan sebesar <strong>Rp 1,1 Miliar</strong>, dari Rp 28,50 Miliar menjadi Rp 27,40 Miliar.</p>
+          <div class="sticky-note" style="border-left-color: var(--accent-green); background:#f0fdf4; color:#166534;">
+            <strong>Hasil Rekonsiliasi Audited PT NDU:</strong><br>
+            • Penjualan Grosir: Rp 27.400.000.000<br>
+            • Piutang Usaha: Rp 3.150.000.000<br>
+            • Penyisihan Piutang: Rp 255.000.000
+          </div>
+        `,
+        labHtml: `
+          <div class="popup-lab">
+            <div class="lab-title">🧮 Lab Pop-Up 4: Kalkulator Rekonsiliasi AJE</div>
+            <p style="font-size:0.8rem; color:#64748b;">Aktifkan AJE di bawah ini untuk melihat dampaknya pada saldo Penjualan Audited:</p>
+            <div style="display:flex; flex-direction:column; gap:6px; font-size:0.8rem;">
+              <label><input type="checkbox" id="chkAje1" checked onchange="calcAje()"> AJE-1: Ejeksi Penjualan Fiktif (-310M)</label>
+              <label><input type="checkbox" id="chkAje2" checked onchange="calcAje()"> AJE-2: Koreksi Cutoff Jan 2024 (-820M)</label>
+              <label><input type="checkbox" id="chkAje3" checked onchange="calcAje()"> AJE-3: Koreksi Underbilled Price (+30M)</label>
+            </div>
+            <div class="lab-readout">
+              <span>Penjualan Audited Final:</span>
+              <span id="finalSalesVal" style="color:#34d399;">Rp 27.400.000.000</span>
+            </div>
+          </div>
+        `
+      },
+      // BAB 5
+      {
+        badge: "BAB 5: TANTANGAN EVALUASI AUDITOR",
+        title: "Kuis Gamifikasi & Evaluasi Bintang",
+        theoryHtml: `
+          <p class="paragraph">Selamat! Anda telah mempelajari seluruh materi audit siklus penjualan PT NDU. Uji ketajaman analisis skeptisisme profesional Anda melalui kuis interaktif di sebelah kiri.</p>
+          <div class="sticky-note">
+            <strong>Pedoman Auditor:</strong> Selalu pertahankan sikap <em>professional skepticism</em> dan pastikan setiap angka dalam Laporan Keuangan didukung oleh bukti audit yang cukup dan tepat (SA 500).
+          </div>
+        `,
+        labHtml: `
+          <div class="popup-lab">
+            <div class="lab-title">🏆 Challenge Pop-Up: Evaluasi Praktik Audit</div>
+            <div id="quizContainer">
+              <p style="font-size:0.85rem; font-weight:bold; margin-bottom:8px;">Soal 1: Faktur INV-8812 dicatat tanpa Surat Jalan (BL). Asersi apa yang dilanggar?</p>
+              <div class="quiz-option" onclick="answerQuiz(this, false)">A. Accuracy (Akurasi)</div>
+              <div class="quiz-option" onclick="answerQuiz(this, true)">B. Occurrence (Keterjadian / Sham Sales)</div>
+              <div class="quiz-option" onclick="answerQuiz(this, false)">C. Completeness (Kelengkapan)</div>
+            </div>
+            <div class="lab-readout" style="margin-top:10px;">
+              <span>Skor Audit Anda:</span>
+              <span id="quizScore" style="color:#fbbf24;">0 / 100</span>
+            </div>
+          </div>
+        `
+      }
+    ];
+
+    function renderChapter() {
+      playSound(400, 0.05);
+      const ch = chapters[currentChapter];
+      
+      // Render Left Page (Lab)
+      document.getElementById('leftPage').innerHTML = `
+        <span class="chapter-badge">${ch.badge}</span>
+        ${ch.labHtml}
+      `;
+
+      // Render Right Page (Theory)
+      document.getElementById('rightPage').innerHTML = `
+        <h2 class="chapter-title">${ch.title}</h2>
+        ${ch.theoryHtml}
+      `;
+
+      // Update Navigation State
+      document.getElementById('chapterIndicator').innerText = `Bab ${currentChapter + 1} dari ${chapters.length}`;
+      document.getElementById('btnPrev').disabled = (currentChapter === 0);
+      document.getElementById('btnNext').disabled = (currentChapter === chapters.length - 1);
+    }
+
+    function nextChapter() {
+      if (currentChapter < chapters.length - 1) {
+        currentChapter++;
+        renderChapter();
+      }
+    }
+
+    function prevChapter() {
+      if (currentChapter > 0) {
+        currentChapter--;
+        renderChapter();
+      }
+    }
+
+    function togglePullTab(el) {
+      playSound(600, 0.03);
+      const content = el.querySelector('.pull-tab-content');
+      content.style.display = (content.style.display === 'block') ? 'none' : 'block';
+    }
+
+    function toggleAudio() {
+      audioMuted = !audioMuted;
+      document.getElementById('btnAudio').innerText = audioMuted ? "🔇 Suara: OFF" : "🔊 Suara: ON";
+    }
+
+    function toggleTeacherMode() {
+      document.body.classList.toggle('teacher-mode');
+    }
+
+    // Lab 1 Logic
+    function updateLab1(val) {
+      playSound(300 + val * 100, 0.03);
+      const readouts = [
+        "1. Customer Order Received",
+        "2. Credit Limit Approval Check",
+        "3. Bill of Lading (BL) Issued",
+        "4. Sales Invoice Posted to ERP"
+      ];
+      const descs = [
+        "Pelanggan mengirimkan Surat Pesanan (PO). Kredit belum diverifikasi.",
+        "Sistem ERP/Kredit Manajer mengecek batas limit kredit pelanggan.",
+        "Bagian gudang mengeluarkan barang & menerbitkan Bill of Lading (BL).",
+        "Bagian billing menerbitkan Faktur & mencatat Penjualan di Buku Besar."
+      ];
+      document.getElementById('stepReadout').innerText = readouts[val - 1];
+      document.getElementById('stepDesc').innerText = descs[val - 1];
+    }
+
+    // Lab 2 Logic
+    function scanInvoice(invNum) {
+      playSound(800, 0.08);
+      const res = document.getElementById('scanResult');
+      const det = document.getElementById('scanDetail');
+      if (invNum === '8810') {
+        res.innerText = "VALID (PASSED)";
+        res.style.color = "#34d399";
+        det.innerText = "INV-8810: Dokumen pengiriman BL-2023-7721 terverifikasi tanggal 28/12/2023. Asersi Occurrence terpenuhi.";
+      } else if (invNum === '8811') {
+        res.innerText = "ANOMALI CUTOFF (REJECTED)";
+        res.style.color = "#fbbf24";
+        det.innerText = "INV-8811: Barang baru dikirim tanggal 3 Januari 2024 (BL-7722). Ditemukan pelanggaran pisah batas! Usul AJE-2 (-Rp 820M).";
+      } else if (invNum === '8812') {
+        res.innerText = "ANOMALI SHAM SALES (EJECTED)";
+        res.style.color = "#f87171";
+        det.innerText = "INV-8812: TIDAK DITEMUKAN Surat Jalan / Bill of Lading! Indikasi Penjualan Fiktif untuk target kuartal IV. Usul AJE-1 (-Rp 310M).";
+      }
+    }
+
+    // Lab 3 Logic
+    function updateLab3(val) {
+      playSound(500, 0.02);
+      const diff = (val - 1500000) * 100;
+      const readout = document.getElementById('priceDiffReadout');
+      if (diff < 0) {
+        readout.innerText = `-Rp ${Math.abs(diff).toLocaleString('id-ID')} (Underbilled)`;
+        readout.style.color = "#f87171";
+      } else if (diff === 0) {
+        readout.innerText = "Rp 0 (Sesuai Price List)";
+        readout.style.color = "#34d399";
+      } else {
+        readout.innerText = `+Rp ${diff.toLocaleString('id-ID')} (Overbilled)`;
+        readout.style.color = "#fbbf24";
+      }
+    }
+
+    // Lab 4 Logic
+    function calcAje() {
+      playSound(550, 0.03);
+      let baseSales = 28500000000;
+      if (document.getElementById('chkAje1').checked) baseSales -= 310000000;
+      if (document.getElementById('chkAje2').checked) baseSales -= 820000000;
+      if (document.getElementById('chkAje3').checked) baseSales += 30000000;
+      document.getElementById('finalSalesVal').innerText = `Rp ${baseSales.toLocaleString('id-ID')}`;
+    }
+
+    // Lab 5 Logic
+    function answerQuiz(el, isCorrect) {
+      const parent = el.parentElement;
+      const opts = parent.querySelectorAll('.quiz-option');
+      opts.forEach(o => o.classList.remove('correct', 'wrong'));
+      if (isCorrect) {
+        playSound(900, 0.1);
+        el.classList.add('correct');
+        document.getElementById('quizScore').innerText = "100 / 100 (Sempurna! ⭐⭐⭐)";
+      } else {
+        playSound(200, 0.15);
+        el.classList.add('wrong');
+        document.getElementById('quizScore').innerText = "0 / 100 (Coba Lagi!)";
+      }
+    }
+
+    // Initialize First Chapter
+    window.onload = () => renderChapter();
+  </script>
+</body>
+</html>
